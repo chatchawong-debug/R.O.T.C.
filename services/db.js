@@ -1,31 +1,33 @@
-//../seevices/db.js
-
+require('dotenv').config();
 const mysql = require('mysql2/promise');
 
 const pool = mysql.createPool({
-    host: "localhost",
-    user: "root",
-    password: "",
-    database: "rotc_system", 
-    port: 3306,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT || 3306,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+  connectTimeout: 10000
 });
 
-// 1. ส่งออก Pool เพื่อให้ไฟล์อื่นสามารถใช้ query ได้
+// ✅ Export pool
 exports.pool = pool;
 
-// 2. ฟังก์ชันสำหรับทดสอบการเชื่อมต่อ
+// ✅ ฟังก์ชันทดสอบการเชื่อมต่อ
 exports.connectDB = async () => {
-    try {
-        const connection = await pool.getConnection();
-        connection.release();
-        console.log("✅ Database connected success!");
-        return true;
-    } catch (err) {
-        console.error("❌ Failed to connect to database!");
-        console.error("Error Details:", err.message);
-        throw err; // โยน Error เพื่อให้ root.js จัดการ
-    }
+  try {
+    const connection = await pool.getConnection();
+    const [result] = await connection.query("SELECT DATABASE() AS db, NOW() AS time;");
+    console.log(`✅ Connected to database "${result[0].db}" successfully!`);
+    console.log(`⏰ Server Time: ${result[0].time}`);
+    connection.release();
+    return true;
+  } catch (err) {
+    console.error("❌ Failed to connect to database!");
+    console.error("Error Details:", err.message);
+    throw err;
+  }
 };

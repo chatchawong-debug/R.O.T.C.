@@ -355,24 +355,25 @@ exports.deleteStudent = async (studentId) => {
 };
 
 exports.getStudentsMissingAttendanceForDate = async (dateStr) => {
-    // dateStr คือ วันที่ในรูปแบบ 'YYYY-MM-DD'
-    try {
-        const query = `
-            SELECT 
-                stu.Student_ID,
-                stu.Section_ID
-            FROM students stu
-            LEFT JOIN attendace a
-                ON stu.Student_ID = a.Student_ID 
-                AND DATE(a.Date) = ?
-            WHERE a.Student_ID IS NULL;
-        `;
-        const [rows] = await db.query(query, [dateStr]);
-        return rows;
-    } catch (error) {
-        console.error("Error fetching students missing attendance:", error);
-        throw error;
-    }
+  try {
+    const query = `
+      SELECT 
+          stu.Student_ID,
+          stu.Student_Name,
+          stu.Section_ID
+      FROM students stu
+      LEFT JOIN attendace a
+          ON stu.Student_ID = a.Student_ID 
+          AND DATE(a.Date) = ?
+      WHERE a.Student_ID IS NULL
+      ORDER BY stu.Section_ID, stu.Student_ID;
+    `;
+    const [rows] = await db.query(query, [dateStr]);
+    return rows;
+  } catch (error) {
+    console.error("Error fetching students missing attendance:", error);
+    throw error;
+  }
 };
 
 exports.getStudentCardData = async (studentId) => {

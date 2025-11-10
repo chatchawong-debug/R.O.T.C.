@@ -166,7 +166,7 @@
               <option value="">ทั้งหมด (ชั้นปี)</option>
               <% const years = [...new Set(students.map(s => s.Section_Name))];
               %> <% years.forEach(y => { %>
-              <option value="<%= y %>"><%= y %></option>
+              <option value="<%= y %>">ชั้นปี <%= y %></option>
               <% }) %>
             </select>
           </div>

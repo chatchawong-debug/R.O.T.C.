@@ -1,51 +1,48 @@
-// /controllers/attendanceController.js
-
+const moment = require('moment-timezone');
 const studentModel = require('../models/studentModel'); 
 const attendanceModel = require('../models/attendanceModel'); 
 
-// 🔑 1. กำหนดเวลาตัดการเช็คชื่อ/บันทึกการขาดเรียน
-// ใช้เวลานี้ในการกำหนด Check_In_Time สำหรับนักศึกษาที่ขาด
-const ABSENT_MARK_TIME = '14:00:00'; 
+// 🔑 เวลากำหนดตัดขาด (เวลาไทย)
+const ABSENT_MARK_TIME = '14:00:00';
 
 exports.autoMarkAbsent = async () => {
-    const now = new Date();
-    const currentHour = now.getHours(); // ดึงชั่วโมงปัจจุบัน (0-23)
+    // ใช้เวลาปัจจุบันตามโซนไทย
+    const now = moment().tz('Asia/Bangkok');
+    const currentHour = now.hour(); // ชั่วโมงปัจจุบัน (0-23)
+    const dateStr = now.format('YYYY-MM-DD');
 
-    // 🔑 2. ตรวจสอบเงื่อนไขเวลา: รันหลัง 14:00
-    // Logic นี้ถูกต้องแล้วสำหรับการกำหนดเวลาตัด
-    if (currentHour < 14) {
-        console.log('Current time is before 14:00. Skipping auto-absent mark for today.');
-        return { status: 'skipped', message: 'Before 14:00 cut-off.' };
-    }
-    
-    // แปลงวันที่เป็น YYYY-MM-DD
-    const dateStr = now.toISOString().split('T')[0]; 
+    console.log(`🕒 [AutoMarkAbsent] Running at ${now.format('YYYY-MM-DD HH:mm:ss')} (Asia/Bangkok)`);
 
-    console.log(`Starting auto-mark absent job for date: ${dateStr}`);
-    
-    try {
-        const studentsToMarkAbsent = await studentModel.getStudentsMissingAttendanceForDate(dateStr);
-        
-        if (studentsToMarkAbsent.length === 0) {
-            console.log('All students have attendance records. Job finished.');
-            return { status: 'success', message: 'All students recorded.' };
-        }
+    // 🔑 ตรวจสอบเวลาตัด: หากก่อน 14:00 → ข้าม
+    if (currentHour < 14) {
+        console.log('⏸️ Current time is before 14:00 (Asia/Bangkok). Skipping auto-absent mark for today.');
+        return { status: 'skipped', message: 'Before 14:00 cut-off (Asia/Bangkok).' };
+    }
 
-        const absentRecords = studentsToMarkAbsent.map(student => [
-            student.Student_ID, 
-            dateStr, 
-            'Absent', // 🔑 FIX 1: เปลี่ยน Status เป็นภาษาอังกฤษ 'Absent'
-            ABSENT_MARK_TIME, // 🔑 FIX 2: ใช้เวลา 14:00:00 เป็น Check_In_Time แทน null
-        ]);
+    console.log(`📅 Starting auto-mark absent job for date: ${dateStr}`);
 
-        // 4. บันทึกสถานะ 'ขาด' เข้าฐานข้อมูล
-        await attendanceModel.bulkInsertAbsentRecords(absentRecords); 
-        
-        console.log(`Successfully marked ${studentsToMarkAbsent.length} students as absent.`);
-        return { status: 'success', markedCount: studentsToMarkAbsent.length };
+    try {
+        const studentsToMarkAbsent = await studentModel.getStudentsMissingAttendanceForDate(dateStr);
 
-    } catch (e) {
-        console.error("Auto Mark Absent Failed:", e);
-        return { status: 'error', message: e.message };
-    }
+        if (studentsToMarkAbsent.length === 0) {
+            console.log('✅ All students already have attendance records.');
+            return { status: 'success', message: 'All students recorded.' };
+        }
+
+        const absentRecords = studentsToMarkAbsent.map(student => [
+            student.Student_ID,
+            dateStr,
+            'Absent',
+            ABSENT_MARK_TIME
+        ]);
+
+        await attendanceModel.bulkInsertAbsentRecords(absentRecords);
+
+        console.log(`✅ Marked ${studentsToMarkAbsent.length} students as absent for ${dateStr}`);
+        return { status: 'success', markedCount: studentsToMarkAbsent.length };
+
+    } catch (e) {
+        console.error('❌ Auto Mark Absent Failed:', e);
+        return { status: 'error', message: e.message };
+    }
 };
