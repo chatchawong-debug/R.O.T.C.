@@ -1,0 +1,70 @@
+/* 🔹 Card */
+.dashboard-card {
+  width: auto;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(5px);
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.25);
+  color: #1a1a1a;
+  transition: all 0.3s ease;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-card h2 {
+  font-weight: 700;
+  color: #204d22;
+  margin-bottom: 12px;
+}
+
+.dashboard-card p {
+  color: #444;
+}
+
+/* 🔹 ปุ่ม */
+.btn-secondary {
+  background-color: #204d22;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  transition: all 0.25s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #2e5d34;
+  transform: translateY(-2px);
+}
+
+/* 🔹 Input */
+.glowing-input {
+  border-radius: 10px;
+  border: 1.5px solid #2e5d34;
+  transition: all 0.3s ease;
+}
+
+.glowing-input:focus {
+  outline: none;
+  border-color: #2e8b57;
+  box-shadow: 0 0 6px #2e8b57;
+}
+
+.student-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 10%;
+  border: 3px solid #ccc;
+  object-fit: cover;
+}
+
+/* 🔹 Responsive */
+@media (max-width: 768px) {
+  .dashboard-header h1 {
+    font-size: 1.8rem;
+  }
+}

@@ -1,0 +1,134 @@
+.form-container {
+  background: rgb(255, 255, 255);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  padding: 25px 30px;
+  color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* หัวเรื่อง */
+.form-title {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.form-title.instructor {
+  color: #000000;
+  border-bottom: 2px solid #22c55e;
+  padding-bottom: 8px;
+}
+
+.form-title.student {
+  color: #000000;
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 8px;
+}
+
+/* input */
+.form-control {
+  border-radius: 10px;
+  background: rgba(104, 104, 104, 0.205);
+  border: 1px solid black;
+  transition: all 0.2s ease;
+}
+
+.form-control:focus {
+  background: #fff;
+  box-shadow: 0 0 5px rgba(0,128,0,0.4);
+}
+
+/* ปุ่ม */
+.btn-primary {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #005c35, #037c45);
+  padding: 10px;
+  font-weight: 600;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #017f47, #04a654);
+  transform: scale(1.03);
+}
+
+/* พรีวิวรูป */
+.preview-img {
+  max-width: 100%;
+  width: 150px;
+  border-radius: 10px;
+  cursor: zoom-in;
+  display: block;
+  margin: auto;
+  box-shadow: 0 0 5px rgba(255,255,255,0.3);
+}
+
+/* ลิงก์กลับ */
+.back-link {
+  color: #b3c7ff;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* ────────────────────────────────
+   🌟 เอฟเฟกต์แสดงผลฟอร์ม
+──────────────────────────────── */
+.form-container {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeSlideUp 0.8s ease-out forwards;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ปุ่มและ input ปรากฏแบบ delay เล็กน้อย */
+.form-container form .form-control,
+.form-container form .btn-primary {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeField 0.6s ease forwards;
+  animation-delay: 0.3s;
+}
+
+@keyframes fadeField {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* เพิ่มเอฟเฟกต์ hover ของปุ่ม */
+.btn-primary:hover {
+  background: linear-gradient(135deg, #04a654, #058c4a);
+  box-shadow: 0 0 15px rgba(0, 255, 100, 0.4);
+}
+
+/* มือถือ */
+@media (max-width: 480px) {
+  .form-container {
+    padding: 20px;
+  }
+  .form-title {
+    font-size: 1.4rem;
+  }
+}

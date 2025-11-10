@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+
+    <!-- โลโก้ favicon -->
+    <link rel="icon" type="image/png" href="/images/icon.png" />
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+  </head>
+
+  <body>
+    <%- include('../partials/header_instructor') %>
+
+    <div class="container py-4">
+      <!-- 🔹 เช็คชื่อเข้าเรียน -->
+      <div class="dashboard-card border-primary">
+        <h2 class="mb-2">⚡ เช็คชื่อเข้าเรียน</h2>
+        <p class="text-muted">กรุณากรอกรหัส หรือสแกนบาร์โค้ด</p>
+
+        <form id="barcodeCheckInForm" class="mb-3">
+          <div class="input-group">
+            <input
+              type="text"
+              id="barcodeInput"
+              name="studentId"
+              class="form-control glowing-input"
+              placeholder="ป้อนรหัส นศท. หรือ สแกน..."
+              required
+              autofocus
+              autocomplete="off"
+            />
+          </div>
+        </form>
+
+        <div
+          id="studentCardContainer"
+          class="card-confirmation mt-3 d-none fade-in"
+        >
+          <img
+            id="studentPhoto"
+            src="/path/to/default/photo.png"
+            alt="รูป นศท."
+            class="student-photo"
+          />
+          <div class="flex-grow-1">
+            <h5 id="cardFullName" class="fw-bold"></h5>
+            <p>รหัส: <span id="cardStudentId"></span></p>
+            <p>
+              สถานะวันนี้:
+              <span id="cardStatus" class="badge bg-success"></span>
+            </p>
+            <hr />
+            <div id="actionButtons" class="mt-2">
+              <button
+                type="button"
+                class="btn btn-warning me-2 glow-btn"
+                id="deductScoreBtn"
+              >
+                หักคะแนนวินัย
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary glow-btn"
+                id="finalCheckInBtn"
+              >
+                เช็คชื่ออย่างเดียว
+              </button>
+            </div>
+
+            <div id="deductionFormContainer" class="deduction-box d-none mt-3">
+              <h6>เลือกรายการหักคะแนน:</h6>
+              <div id="disciplineCheckboxes" class="discipline-list">
+                <p class="text-center text-secondary">
+                  กำลังโหลดรายการวินัย...
+                </p>
+              </div>
+              <div class="mt-2 text-end">
+                <button
+                  type="button"
+                  id="confirmDeductionBtn"
+                  class="btn btn-danger me-2"
+                >
+                  ยืนยันการหักคะแนน
+                </button>
+                <button
+                  type="button"
+                  id="cancelDeductionBtn"
+                  class="btn btn-secondary"
+                >
+                  ยกเลิก
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🔹 เครื่องมือหลัก -->
+      <div class="dashboard-card fade-in">
+        <h2>เครื่องมือหลัก</h2>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <a
+            href="/instructor/record/activity"
+            class="btn btn-secondary glow-btn"
+            >บันทึกกิจกรรม</a
+          >
+          <a
+            href="/instructor/attendance/history"
+            class="btn btn-secondary glow-btn"
+            >ประวัติการเช็คชื่อ</a
+          >
+          <a
+            href="/instructor/history/deduction"
+            class="btn btn-secondary glow-btn"
+            >รายการหักคะแนน</a
+          >
+        </div>
+      </div>
+
+      <!-- 🔹 ข้อมูลชั้นปี -->
+      <div class="dashboard-card fade-in">
+        <h2>ข้อมูลนักศึกษาวิชาทหารที่รับผิดชอบ</h2>
+        <p>
+          จำนวนนักศึกษาวิชาทหาร (นศท.) <strong><%= studentCount %></strong> คน
+        </p>
+        <a href="/instructor/students">ดูรายชื่อนศท.</a>
+      </div>
+    </div>
+
+    <script>
+      let currentStudentId = null;
+      let disciplineList = [];
+      let isProcessing = false;
+      const expectedLength = 13;
+      const barcodeInput = document.getElementById("barcodeInput");
+
+      async function loadDisciplineList() {
+        const container = document.getElementById("disciplineCheckboxes");
+        try {
+          const response = await fetch("/instructor/api/disciplines");
+          const result = await response.json();
+          if (result.success && result.disciplines.length > 0) {
+            disciplineList = result.disciplines;
+            container.innerHTML = "";
+            disciplineList.forEach((d) => {
+              const checkbox = document.createElement("input");
+              checkbox.type = "checkbox";
+              checkbox.name = "disciplineId";
+              checkbox.value = d.Discipline_ID;
+              checkbox.id = "disc_" + d.Discipline_ID;
+
+              const label = document.createElement("label");
+              label.htmlFor = checkbox.id;
+              label.textContent = ` ${d.Discipline_Name || d.Name} (-${
+                d.Deduction_Value
+              } คะแนน)`;
+              label.style.display = "block";
+              label.prepend(checkbox);
+              container.appendChild(label);
+            });
+          } else {
+            container.innerHTML =
+              '<p class="text-danger text-center">ไม่พบรายการวินัย</p>';
+          }
+        } catch (error) {
+          console.error("Error loading disciplines:", error);
+          container.innerHTML =
+            '<p class="text-danger text-center">เกิดข้อผิดพลาดในการโหลดรายการวินัย</p>';
+        }
+      }
+
+      async function fetchStudentCard(studentId) {
+        const result = await fetch(`/instructor/api/student/${studentId}`).then(
+          (res) => res.json()
+        );
+        const container = document.getElementById("studentCardContainer");
+        const photo = document.getElementById("studentPhoto");
+        const actionButtons = document.getElementById("actionButtons");
+        const deductionFormContainer = document.getElementById(
+          "deductionFormContainer"
+        );
+
+        if (result.success) {
+          const student = result.student;
+          currentStudentId = student.studentId;
+          document.getElementById("cardFullName").textContent =
+            student.fullName;
+          document.getElementById("cardStudentId").textContent =
+            student.studentId;
+          document.getElementById("cardStatus").textContent = "พร้อมดำเนินการ";
+          photo.src = student.photoPath || "/path/to/default/photo.png";
+          actionButtons.classList.remove("d-none");
+          deductionFormContainer.classList.add("d-none");
+          container.classList.remove("d-none");
+          container.style.borderColor = "#007bff";
+        } else {
+          alert(result.message || "ไม่พบนศท.ที่รับผิดชอบ");
+          container.classList.add("d-none");
+          currentStudentId = null;
+        }
+      }
+
+      barcodeInput.addEventListener("input", async function () {
+        const studentId = barcodeInput.value.trim();
+        if (studentId.length === expectedLength && !isProcessing) {
+          isProcessing = true;
+          await fetchStudentCard(studentId);
+          barcodeInput.value = "";
+          setTimeout(() => {
+            isProcessing = false;
+            barcodeInput.focus();
+          }, 300);
+        }
+      });
+
+      document
+        .getElementById("finalCheckInBtn")
+        .addEventListener("click", async function () {
+          if (!currentStudentId) return;
+          const success = await recordAttendance(currentStudentId, "Present");
+          if (success) {
+            alert("เช็คชื่อสำเร็จ");
+            document
+              .getElementById("studentCardContainer")
+              .classList.add("d-none");
+          } else {
+            alert("เช็คชื่อล้มเหลว");
+          }
+        });
+
+      document
+        .getElementById("deductScoreBtn")
+        .addEventListener("click", function () {
+          document.getElementById("actionButtons").classList.add("d-none");
+          document
+            .getElementById("deductionFormContainer")
+            .classList.remove("d-none");
+        });
+
+      document
+        .getElementById("confirmDeductionBtn")
+        .addEventListener("click", async function () {
+          if (!currentStudentId) return;
+          const selectedCheckboxes = document.querySelectorAll(
+            '#disciplineCheckboxes input[name="disciplineId"]:checked'
+          );
+          const disciplineIds = Array.from(selectedCheckboxes).map(
+            (cb) => cb.value
+          );
+          if (disciplineIds.length === 0) {
+            alert("กรุณาเลือกรายการวินัยอย่างน้อย 1 รายการ");
+            return;
+          }
+
+          const deductionSuccess = await recordDeduction(
+            currentStudentId,
+            disciplineIds
+          );
+          if (deductionSuccess) {
+            const checkInSuccess = await recordAttendance(
+              currentStudentId,
+              "Present"
+            );
+            if (checkInSuccess) {
+              alert(
+                `หักคะแนน ${disciplineIds.length} รายการ และเช็คชื่อสำเร็จ`
+              );
+              document
+                .getElementById("studentCardContainer")
+                .classList.add("d-none");
+              selectedCheckboxes.forEach((cb) => (cb.checked = false));
+            } else {
+              alert("หักคะแนนสำเร็จ แต่เช็คชื่อล้มเหลว!");
+            }
+          } else {
+            alert("การหักคะแนนล้มเหลว");
+          }
+        });
+
+      document
+        .getElementById("cancelDeductionBtn")
+        .addEventListener("click", function () {
+          document
+            .getElementById("deductionFormContainer")
+            .classList.add("d-none");
+          document.getElementById("actionButtons").classList.remove("d-none");
+          document
+            .querySelectorAll(
+              '#disciplineCheckboxes input[name="disciplineId"]'
+            )
+            .forEach((cb) => (cb.checked = false));
+        });
+
+      async function recordAttendance(studentId, status) {
+        try {
+          const response = await fetch("/instructor/checkin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ studentId, status }),
+          });
+          const result = await response.json();
+          return result.success;
+        } catch (error) {
+          console.error("Attendance recording failed:", error);
+          return false;
+        }
+      }
+
+      async function recordDeduction(studentId, disciplineIds) {
+        try {
+          const response = await fetch("/instructor/deduct/score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ studentId, disciplineIds }),
+          });
+          const result = await response.json();
+          return result.success;
+        } catch (error) {
+          console.error("Deduction recording failed:", error);
+          return false;
+        }
+      }
+
+      window.onload = function () {
+        loadDisciplineList();
+        barcodeInput.focus();
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+/* Summary Cards */
+.summary-card {
+  border-radius: 16px;
+  padding: 18px 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s ease;
+}
+.summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.summary-card i {
+  opacity: 0.9;
+}
+
+/* Tables */
+.student-photo {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #198754;
+  cursor: zoom-in;
+  transition: transform 0.2s;
+}
+.student-photo:hover { transform: scale(1.15); }
+
+.table-responsive {
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #999 #f1f1f1;
+}
+.table-responsive::-webkit-scrollbar { width: 8px; }
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #999;
+  border-radius: 4px;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover { background: #555; }
+
+.table-scroll-limit {
+  max-height: 400px;       /* ความสูงพอดีกับ 5 แถว */
+  overflow-y: auto;         /* เปิด scroll เฉพาะแนวตั้ง */
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.98);
+  scrollbar-width: thin;
+  scrollbar-color: #999 #f1f1f1;
+}
+
+.table-scroll-limit::-webkit-scrollbar {
+  width: 8px;
+}
+.table-scroll-limit::-webkit-scrollbar-thumb {
+  background-color: #aaa;
+  border-radius: 4px;
+}
+.table-scroll-limit::-webkit-scrollbar-thumb:hover {
+  background-color: #777;
+}
+
+/* ✅ หัวตารางลอยค้าง */
+.table-scroll-limit thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #198754 !important; /* เขียวธีมทหาร */
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+/* Modal */
+.modal-content {
+  border-radius: 15px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+}
+.modal-body .btn {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dashboard-card { padding: 15px; }
+  th, td { font-size: 0.85rem; padding: 6px; }
+  .student-photo { width: 40px; height: 40px; }
+  .modal-body .btn { font-size: 0.9rem; padding: 8px; }
+  .summary-card { padding: 14px 8px; }
+}
+.table-scroll-limit {
+  max-height: 320px; /* ลดความสูงในมือถือ */
+}
+.table-scroll-limit thead th {
+  font-size: 0.85rem;
+  padding: 8px;
+}
+.table-scroll-limit tbody td {
+  font-size: 0.85rem;
+  padding: 6px;
+}

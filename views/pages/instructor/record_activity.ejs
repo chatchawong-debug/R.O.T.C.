@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> | R.O.T.C. System</title>
+
+    <!-- โลโก้ favicon -->
+    <link rel="icon" type="image/png" href="/images/icon.png" />
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/record_activity.css" />
+  </head>
+
+  <body>
+    <%- include('../partials/header_instructor') %>
+
+    <div class="container py-4">
+      <div class="text-center mb-4">
+        <h1 class="mt-3"><%= title %></h1>
+        <hr />
+      </div>
+
+      <div class="row">
+        <!-- กล่องซ้าย -->
+        <div class="col-md-6 mb-4">
+          <div class="card p-4">
+            <h4>🕒 จำนวนชั่วโมงกิจกรรม</h4>
+            <input
+              type="number"
+              id="activityHours"
+              class="form-control mb-4"
+              value="1.0"
+              min="0.5"
+              step="0.5"
+              placeholder="เช่น 1.0 หรือ 2.5"
+            />
+
+            <h4>📷 สแกน/ค้นหา</h4>
+            <input
+              type="text"
+              id="barcodeInput"
+              class="form-control"
+              placeholder="กรุณาสแกนบาร์โค้ดหรือพิมพ์รหัสนศท."
+              autofocus
+            />
+          </div>
+        </div>
+
+        <!-- กล่องขวา -->
+        <div class="col-md-6">
+          <div class="card p-4">
+            <h4>📋 สถานะบันทึกกิจกรรม</h4>
+            <div
+              id="statusDisplay"
+              class="alert alert-info text-center status-display"
+            >
+              รอการสแกนหรือค้นหา...
+            </div>
+
+            <!-- การ์ดข้อมูลนักศึกษา -->
+            <div
+              id="studentCardContainer"
+              class="card-confirmation p-3 mt-3 border"
+              style="display: none"
+            >
+              <div class="d-flex align-items-center">
+                <img
+                  id="studentPhoto"
+                  src="/path/to/default/photo.png"
+                  alt="รูป นศท."
+                  class="img-thumbnail me-3 student-photo"
+                />
+                <div>
+                  <h5 class="mb-1">
+                    <span id="cardFullName">...</span>
+                  </h5>
+                  <p class="mb-0">
+                    รหัส นศท.:
+                    <strong><span id="cardStudentId">...</span></strong>
+                  </p>
+                  <p class="mb-0">สถานะ: <span id="cardStatus">...</span></p>
+                  <p class="mb-0 text-primary">
+                    จำนวน <strong id="hoursToRecord">...</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ✅ ปุ่มยืนยัน/ยกเลิก -->
+            <div
+              id="activityButtonsContainer"
+              class="text-center mt-3"
+              style="display: none;"
+            >
+              <button
+                id="confirmRecordBtn"
+                class="btn btn-success me-2 px-4 py-2 glow-btn"
+              >
+                ✅ บันทึกกิจกรรม
+              </button>
+              <button
+                id="cancelRecordBtn"
+                class="btn btn-outline-danger px-4 py-2 glow-btn mt-2"
+              >
+                ❌ ยกเลิก
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="/instructor/dashboard" class="btn btn-secondary glow-btn">
+          ← กลับสู่ Dashboard
+        </a>
+      </div>
+    </div>
+
+    <script>
+      const barcodeInput = document.getElementById("barcodeInput");
+      const activityHoursInput = document.getElementById("activityHours");
+      const statusDisplay = document.getElementById("statusDisplay");
+      const studentCardContainer = document.getElementById(
+        "studentCardContainer"
+      );
+      const hoursToRecordDisplay = document.getElementById("hoursToRecord");
+      const confirmBtn = document.getElementById("confirmRecordBtn");
+      const cancelBtn = document.getElementById("cancelRecordBtn");
+      const buttonsContainer = document.getElementById("activityButtonsContainer");
+
+      let currentStudentId = null;
+
+      // ----------------------------------------------------------------------
+      // 🔑 ดึงข้อมูลนักศึกษา
+      // ----------------------------------------------------------------------
+      async function fetchStudentCard(studentId) {
+        const hours = parseFloat(activityHoursInput.value);
+        if (isNaN(hours) || hours <= 0) {
+          alert("กรุณาระบุจำนวนชั่วโมงที่ถูกต้อง (มากกว่า 0)");
+          activityHoursInput.focus();
+          return;
+        }
+
+        if (studentId.length !== 13) {
+          statusDisplay.className = "alert alert-danger";
+          statusDisplay.textContent = "❌ รหัสไม่ครบ 13 หลัก";
+          studentCardContainer.style.display = "none";
+          buttonsContainer.style.display = "none";
+          return;
+        }
+
+        try {
+          const response = await fetch(`/instructor/api/student/${studentId}`);
+          const result = await response.json();
+
+          const photo = document.getElementById("studentPhoto");
+          const cardFullName = document.getElementById("cardFullName");
+          const cardStudentId = document.getElementById("cardStudentId");
+          const cardStatus = document.getElementById("cardStatus");
+
+          if (result.success) {
+            const student = result.student;
+            currentStudentId = student.studentId;
+
+            cardFullName.textContent = student.fullName;
+            cardStudentId.textContent = student.studentId;
+            cardStatus.textContent = "พร้อมดำเนินการ";
+            photo.src = student.photoPath || "/path/to/default/photo.png";
+            hoursToRecordDisplay.textContent = `${hours} ชม.`;
+
+            studentCardContainer.style.display = "flex";
+            studentCardContainer.style.borderColor = "#28a745";
+            buttonsContainer.style.display = "block";
+
+            statusDisplay.className = "alert alert-success";
+            statusDisplay.textContent = `พบข้อมูลโปรดตรวจสอบและยืนยัน`;
+          } else {
+            statusDisplay.className = "alert alert-danger";
+            statusDisplay.textContent =
+              result.message || "ไม่พบนักศึกษาในหมวดที่รับผิดชอบ";
+            studentCardContainer.style.display = "none";
+            buttonsContainer.style.display = "none";
+            currentStudentId = null;
+          }
+        } catch (error) {
+          statusDisplay.className = "alert alert-danger";
+          statusDisplay.textContent = `❌ เกิดข้อผิดพลาด: ${error.message}`;
+        }
+
+        barcodeInput.focus();
+      }
+
+      // ----------------------------------------------------------------------
+      // เมื่อสแกนบัตรหรือพิมพ์ครบ 13 หลัก
+      // ----------------------------------------------------------------------
+      barcodeInput.addEventListener("input", function () {
+        const studentId = this.value.trim();
+        if (studentId.length === 13) {
+          fetchStudentCard(studentId);
+          this.value = "";
+        } else if (studentId.length < 13) {
+          studentCardContainer.style.display = "none";
+          buttonsContainer.style.display = "none";
+          statusDisplay.className = "alert alert-info";
+          statusDisplay.textContent = "รอการสแกนหรือค้นหา...";
+        }
+      });
+
+      // ----------------------------------------------------------------------
+      // ✅ ยืนยันบันทึกกิจกรรม
+      // ----------------------------------------------------------------------
+      confirmBtn.addEventListener("click", async function () {
+        if (!currentStudentId) return;
+        const hours = parseFloat(activityHoursInput.value);
+        await recordActivityFinal(currentStudentId, hours);
+      });
+
+      // ----------------------------------------------------------------------
+      // ❌ ยกเลิก
+      // ----------------------------------------------------------------------
+      cancelBtn.addEventListener("click", function () {
+        studentCardContainer.style.display = "none";
+        buttonsContainer.style.display = "none";
+        statusDisplay.className = "alert alert-info";
+        statusDisplay.textContent = "รอการสแกนหรือค้นหา...";
+        barcodeInput.focus();
+      });
+
+      // ----------------------------------------------------------------------
+      // 💾 ฟังก์ชันบันทึกจริง
+      // ----------------------------------------------------------------------
+      async function recordActivityFinal(studentId, hours) {
+        statusDisplay.className = "alert alert-warning";
+        statusDisplay.innerHTML = `กำลังบันทึกกิจกรรมสำหรับ ${studentId}...`;
+        studentCardContainer.style.display = "none";
+        buttonsContainer.style.display = "none";
+
+        try {
+          const response = await fetch("/instructor/record/activity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              studentId: studentId,
+              activityHours: hours,
+            }),
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            statusDisplay.className = "alert alert-success";
+            statusDisplay.innerHTML = `✅ ${result.message}`;
+          } else {
+            statusDisplay.className = "alert alert-danger";
+            statusDisplay.innerHTML = `❌ บันทึกกิจกรรมล้มเหลว: ${result.message}`;
+          }
+        } catch (error) {
+          statusDisplay.className = "alert alert-danger";
+          statusDisplay.innerHTML = `❌ เกิดข้อผิดพลาด: ${error.message}`;
+        }
+        barcodeInput.focus();
+      }
+    </script>
+  </body>
+</html>

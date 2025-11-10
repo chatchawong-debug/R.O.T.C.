@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+
+  <link rel="icon" type="image/png" href="/images/icon.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/edit_user.css">
+</head>
+
+<body>
+  <!-- ✅ Header แสดงชื่อ admin ปกติ -->
+  <%- include('../partials/header_admin') %>
+
+  <div class="container mt-5">
+    <h2 class="form-title student">แก้ไขข้อมูล นศท.</h2>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <div class="form-container mb-5">
+      <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="Student_ID" value="<%= editStudent.Student_ID %>">
+  
+        <div class="mb-3">
+          <label class="form-label">ชื่อ-นามสกุล</label>
+          <input type="text" name="Student_Name" value="<%= editStudent.Student_Name %>" class="form-control" required>
+        </div>
+  
+        <div class="mb-3">
+          <label class="form-label">โรงเรียน</label>
+          <input type="text" name="School" value="<%= editStudent.School %>" class="form-control" required>
+        </div>
+  
+        <div class="mb-3">
+          <label class="form-label">ชั้นปี</label>
+          <input type="text" name="Section_ID" value="<%= editStudent.Section_ID %>" class="form-control" required>
+        </div>
+  
+        <div class="mb-3">
+          <label class="form-label">รหัสผ่านใหม่ (4 ตัวท้าย)</label>
+          <input type="text" name="Password_PIN" placeholder="ไม่กรอก = ใช้ของเดิม" class="form-control">
+        </div>
+  
+        <div class="mb-3 d-flex gap-2">
+          <div class="flex-fill">
+            <label class="form-label">กองร้อย</label>
+            <input type="text" name="Company_ID" value="<%= editStudent.Company_ID %>" class="form-control">
+          </div>
+          <div class="flex-fill">
+            <label class="form-label">หมวด</label>
+            <input type="text" name="Platoon_ID" value="<%= editStudent.Platoon_ID %>" class="form-control">
+          </div>
+          <div class="flex-fill">
+            <label class="form-label">หมู่</label>
+            <input type="text" name="Squad_ID" value="<%= editStudent.Squad_ID %>" class="form-control">
+          </div>
+        </div>
+  
+        <div class="mb-3 text-center">
+          <label class="form-label">อัปโหลดรูปใหม่</label><br>
+          <% if (editStudent.Photo) { %>
+            <img src="<%= editStudent.Photo %>" width="120" class="rounded shadow-sm mb-2"><br>
+          <% } %>
+          <input type="file" name="Photo" class="form-control">
+        </div>
+  
+        <button type="submit" class="btn btn-primary w-100">บันทึกการแก้ไข</button>
+      </form>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="/admin/data_management" class="btn btn-secondary glow-btn">← กลับหน้าจัดการข้อมูล</a>
+    </div>
+  </div>
+</body>
+</html>

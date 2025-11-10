@@ -1,0 +1,38 @@
+<%- include('../partials/header_admin') %>
+
+<div class="container mt-5">
+  <h3 class="text-center mb-4">บัญชีที่ถูกล็อก</h3>
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <% if (success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+
+  <% if (users.length === 0) { %>
+    <p class="text-center text-muted">ไม่มีบัญชีที่ถูกล็อกในขณะนี้</p>
+  <% } else { %>
+    <table class="table table-bordered shadow-sm text-center align-middle">
+      <thead class="table-warning">
+        <tr>
+          <th>ชื่อผู้ใช้</th>
+          <th>การจัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(user => { %>
+          <tr>
+            <td><%= user %></td>
+            <td>
+              <form action="/admin/unlock-user/<%= user %>" method="POST" style="display:inline;">
+                <button class="btn btn-success btn-sm">ปลดล็อก</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

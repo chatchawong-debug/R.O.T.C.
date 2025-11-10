@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+
+    <!-- ✅ โลโก้ favicon -->
+    <link rel="icon" type="image/png" href="/images/icon.png" />
+
+    <!-- ✅ Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- ✅ CSS -->
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/summary_report.css" />
+  </head>
+
+  <body>
+    <!-- ✅ Header สำหรับ Admin -->
+    <%- include('../partials/header_admin') %>
+
+    <div class="container py-4 fade-in">
+      <div class="text-center mb-4">
+        <h1 class="fw-bold text-success">
+          <i class="fas fa-chart-line"></i> <%= title %>
+        </h1>
+        <p class="text-muted">แดชบอร์ดสรุปข้อมูลนักศึกษาวิชาทหาร</p>
+        <hr />
+      </div>
+
+      <!-- ⚙️ ฟิลเตอร์ -->
+      <div class="dashboard-card mb-4">
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          <select id="yearFilter" class="form-select w-auto">
+            <option value="all">ทุกชั้นปี</option>
+            <option value="1">ชั้นปีที่ 1</option>
+            <option value="2">ชั้นปีที่ 2</option>
+            <option value="3">ชั้นปีที่ 3</option>
+            <option value="4">ชั้นปีที่ 4</option>
+          </select>
+
+          <select id="filterPlatoon" class="form-select w-auto">
+            <option value="all">ทุกหมวด</option>
+            <% for(let i=1;i<=4;i++){ %>
+            <option value="<%= i %>">หมวด <%= i %></option>
+            <% } %>
+          </select>
+
+          <select id="filterSquad" class="form-select w-auto">
+            <option value="all">ทุกหมู่</option>
+            <% for(let i=1;i<=6;i++){ %>
+            <option value="<%= i %>">หมู่ <%= i %></option>
+            <% } %>
+          </select>
+
+          <input
+            type="text"
+            id="studentSearchInput"
+            class="form-control flex-grow-1"
+            placeholder="🔍 ค้นหาด้วยชื่อ หรือรหัส นศท."
+          />
+        </div>
+      </div>
+
+      <!-- 🔄 Loading Overlay -->
+      <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner-border text-light" role="status"></div>
+        <p class="text-light mt-2">กำลังโหลดข้อมูล...</p>
+      </div>
+
+      <!-- 📋 ตารางสรุป -->
+      <div class="dashboard-card fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-primary">
+            <i class="fas fa-users"></i> ข้อมูลสรุปนักศึกษา
+          </h5>
+          <button
+            id="exportExcelBtn"
+            class="btn btn-success d-flex align-items-center gap-2"
+          >
+            <span
+              class="spinner-border spinner-border-sm d-none"
+              id="exportSpinner"
+              role="status"
+            ></span>
+            <i class="fas fa-file-excel"></i> ส่งออก Excel
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table
+            id="studentSummaryTable"
+            class="table table-hover table-bordered align-middle"
+          >
+            <thead class="table-light text-center sticky-top">
+              <tr>
+                <th>รหัส นศท.</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ชั้นปี</th>
+                <th>หมวด</th>
+                <th>หมู่</th>
+                <th>มา</th>
+                <th>ลา</th>
+                <th>ขาด</th>
+                <th>กิจกรรม (ครั้ง)</th>
+                <th>กิจกรรม (ชม.)</th>
+                <th>หักคะแนน</th>
+                <th>คะแนนรวม</th>
+                <th>ครูปกครอง</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (summary && summary.students && summary.students.length > 0)
+              { %> <% summary.students.forEach(stu => { %>
+              <tr>
+                <td><%= stu.Student_ID %></td>
+                <td><%= stu.Student_Name %></td>
+                <td><%= stu.Section_Name %></td>
+                <td><%= stu.Platoon_ID || '-' %></td>
+                <td><%= stu.Squad_ID || '-' %></td>
+                <td class="text-success fw-bold">
+                  <%= stu.Total_Present || 0 %>
+                </td>
+                <td class="text-warning fw-bold">
+                  <%= stu.Total_Late_Leave || 0 %>
+                </td>
+                <td class="text-danger fw-bold">
+                  <%= stu.Total_Absent || 0 %>
+                </td>
+                <td><%= stu.Total_Activity_Count || 0 %></td>
+                <td><%= stu.Total_Activity_Hours || 0 %></td>
+                <td class="text-danger fw-bold">
+                  <%= stu.Total_Deducted_Score || 0 %>
+                </td>
+                <td class="text-primary fw-bold">
+                  <%= stu.Total_Net_Score || 100 %>
+                </td>
+                <td><%= stu.Homeroom_Teacher_Name || '-' %></td>
+              </tr>
+              <% }) %> <% } else { %>
+              <tr>
+                <td colspan="13" class="text-center text-muted">ไม่มีข้อมูล</td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+        <p id="recordCount" class="text-end text-muted small mt-2"></p>
+      </div>
+    </div>
+
+    <!-- ✅ Script -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const yearSelect = document.getElementById("yearFilter");
+        const platoonSelect = document.getElementById("filterPlatoon");
+        const squadSelect = document.getElementById("filterSquad");
+        const searchInput = document.getElementById("studentSearchInput");
+        const tableBody = document.querySelector("#studentSummaryTable tbody");
+        const exportBtn = document.getElementById("exportExcelBtn");
+        const spinner = document.getElementById("exportSpinner");
+        const recordCount = document.getElementById("recordCount");
+        const overlay = document.getElementById("loadingOverlay");
+
+        async function fetchFilteredSummary() {
+          overlay.classList.add("active");
+          const year = yearSelect.value;
+          const platoon = platoonSelect.value;
+          const squad = squadSelect.value;
+          const search = searchInput.value.trim();
+          const query = new URLSearchParams({
+            year,
+            platoon,
+            squad,
+            ajax: "true",
+          }).toString();
+
+          try {
+            const res = await fetch(`/admin/summary?${query}`);
+            const data = await res.json();
+
+            if (data.success) {
+              tableBody.innerHTML = "";
+              const filter = search.toLowerCase();
+              let visible = 0;
+
+              data.summary.students.forEach((s) => {
+                const match =
+                  s.Student_ID.toLowerCase().includes(filter) ||
+                  s.Student_Name.toLowerCase().includes(filter);
+                if (match) {
+                  tableBody.insertAdjacentHTML(
+                    "beforeend",
+                    `<tr>
+                    <td>${s.Student_ID}</td>
+                    <td>${s.Student_Name}</td>
+                    <td>${s.Section_Name}</td>
+                    <td>${s.Platoon_ID || "-"}</td>
+                    <td>${s.Squad_ID || "-"}</td>
+                    <td class="text-success fw-bold">${
+                      s.Total_Present || 0
+                    }</td>
+                    <td class="text-warning fw-bold">${
+                      s.Total_Late_Leave || 0
+                    }</td>
+                    <td class="text-danger fw-bold">${s.Total_Absent || 0}</td>
+                    <td>${s.Total_Activity_Count || 0}</td>
+                    <td>${s.Total_Activity_Hours || 0}</td>
+                    <td class="text-danger fw-bold">${
+                      s.Total_Deducted_Score || 0
+                    }</td>
+                    <td class="text-primary fw-bold">${
+                      s.Total_Net_Score || 100
+                    }</td>
+                    <td>${s.Homeroom_Teacher_Name || "-"}</td>
+                  </tr>`
+                  );
+                  visible++;
+                }
+              });
+
+              recordCount.textContent = `แสดง ${visible} จาก ${data.summary.students.length} รายการ`;
+            }
+          } catch (err) {
+            console.error("Error fetching summary:", err);
+          } finally {
+            overlay.classList.remove("active");
+          }
+        }
+
+        [yearSelect, platoonSelect, squadSelect, searchInput].forEach((el) => {
+          el.addEventListener("input", fetchFilteredSummary);
+          el.addEventListener("change", fetchFilteredSummary);
+        });
+
+        exportBtn.addEventListener("click", async () => {
+          const query = new URLSearchParams({
+            year: yearSelect.value,
+            platoon: platoonSelect.value,
+            squad: squadSelect.value,
+          }).toString();
+
+          try {
+            spinner.classList.remove("d-none");
+            exportBtn.disabled = true;
+            const res = await fetch(`/admin/export?${query}`);
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            // ✅ ดึงชื่อไฟล์จาก header (รองรับ UTF-8)
+            const disposition = res.headers.get("Content-Disposition");
+            let filename = "รายงานสรุป.xlsx";
+            if (disposition && disposition.includes("filename")) {
+              const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/);
+              const normalMatch = disposition.match(/filename="([^"]+)"/);
+              if (utf8Match) filename = decodeURIComponent(utf8Match[1]);
+              else if (normalMatch) filename = normalMatch[1];
+            }
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+          } catch (err) {
+            console.error("Error exporting Excel:", err);
+            alert("เกิดข้อผิดพลาดในการส่งออกไฟล์ Excel");
+          } finally {
+            spinner.classList.add("d-none");
+            exportBtn.disabled = false;
+          }
+        });
+
+        // ⏱ Auto refresh ทุก 5 นาที
+        setInterval(fetchFilteredSummary, 300000);
+      });
+    </script>
+  </body>
+</html>

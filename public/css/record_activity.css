@@ -1,0 +1,93 @@
+/* ---------------------------------------------------------
+   🎯 ปรับกล่องบันทึกกิจกรรมให้เข้ากับธีม base.css
+--------------------------------------------------------- */
+
+/* ---------------------------------------------------------
+   💾 Card Layout
+--------------------------------------------------------- */
+.card {
+  border: none;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------------------------------------------------------
+   👁️ Status + Confirm Box
+--------------------------------------------------------- */
+.status-display {
+  font-size: 1.1em;
+  font-weight: 500;
+  border-radius: 10px;
+}
+
+.card-confirmation {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  transition: all 0.3s ease;
+  padding: 15px;
+}
+
+.student-photo {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* ---------------------------------------------------------
+   🧭 Buttons
+--------------------------------------------------------- */
+.confirm-btn {
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 128, 0, 0.35);
+  transition: all 0.25s ease;
+}
+
+.confirm-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0, 128, 0, 0.45);
+}
+
+#activityButtonsContainer button {
+  font-size: 1rem;
+  border-radius: 10px;
+  min-width: 180px;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+#activityButtonsContainer button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------------------------------------------------------
+   📱 Responsive
+--------------------------------------------------------- */
+@media (max-width: 768px) {
+  .container {
+    padding: 20px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .card-confirmation {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .card-confirmation img {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+}

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="icon" href="/images/icon.png" type="image/png" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/student_list.css" />
+  </head>
+
+  <body>
+    <!-- ✅ Header -->
+    <%- include('../partials/header_instructor') %>
+
+    <div class="container fade-in mt-4">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-success"><%= title %></h2>
+        <hr />
+      </div>
+
+      <!-- 🔍 ฟิลเตอร์ -->
+      <div class="dashboard-card mb-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-6">
+            <label class="form-label fw-semibold">หมวด</label>
+            <select name="platoon" class="form-select">
+              <option value="">ทั้งหมด</option>
+              <% for (let i = 1; i <= 5; i++) { %>
+              <option value="<%= i %>">หมวด <%= i %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold">หมู่</label>
+            <select name="squad" class="form-select">
+              <option value="">ทั้งหมด</option>
+              <% for (let i = 1; i <= 6; i++) { %>
+              <option value="<%= i %>">หมู่ <%= i %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">ค้นหา</label>
+            <input
+              type="text"
+              id="studentSearchInput"
+              placeholder="🔍 ชื่อ, รหัส, หรือโรงเรียน..."
+              class="form-control"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 💻 PC Table -->
+      <div class="dashboard-card table-container">
+        <table
+          class="table table-hover table-bordered align-middle text-center"
+          id="studentListTable"
+        >
+          <thead class="table-success">
+            <tr>
+              <th>รูป</th>
+              <th>รหัส นศท.</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>โรงเรียน</th>
+              <th>หมวด</th>
+              <th>หมู่</th>
+              <th>สถานะวันนี้</th>
+              <th>เช็คลา</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% students.forEach(student => { %>
+            <tr
+              class="student-row"
+              data-name="<%= student.fullName %>"
+              data-id="<%= student.Student_ID %>"
+              data-school="<%= student.School %>"
+            >
+              <td>
+                <img
+                  src="<%= student.Photo || '/img/default_student.png' %>"
+                  class="student-photo rounded-circle border border-success"
+                />
+              </td>
+              <td><%= student.Student_ID %></td>
+              <td><%= student.fullName %></td>
+              <td><%= student.School %></td>
+              <td><%= student.Platoon_ID || '-' %></td>
+              <td><%= student.Squad_ID || '-' %></td>
+              <td id="status-<%= student.Student_ID %>">
+                <%= student.todayStatus %>
+              </td>
+              <td>
+                <button
+                  class="btn btn-sm btn-warning btn-leave-check"
+                  data-id="<%= student.Student_ID %>"
+                  data-status-target="#status-<%= student.Student_ID %>"
+                  data-current-status="<%= student.todayStatus %>"
+                >
+                  <i class="fas fa-user-clock"></i> เช็คลา
+                </button>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 📱 Mobile Carousel -->
+      <div class="student-carousel-container">
+        <div class="student-carousel">
+          <% students.forEach(student => { %>
+          <div
+            class="student-card student-row <%= student.todayStatus === 'ลา' ? 'status-leave' : student.todayStatus === 'ขาด' ? 'status-absent' : 'status-present' %>"
+            data-name="<%= student.fullName %>"
+            data-id="<%= student.Student_ID %>"
+            data-school="<%= student.School %>"
+          >
+            <div class="d-flex align-items-center mb-2">
+              <img
+                src="<%= student.Photo || '/img/default_student.png' %>"
+                class="student-card-photo me-3"
+              />
+              <div>
+                <h6 class="fw-bold mb-0"><%= student.fullName %></h6>
+                <small>รหัส: <%= student.Student_ID %></small>
+              </div>
+            </div>
+            <p class="mb-1"><strong>โรงเรียน:</strong> <%= student.School %></p>
+            <p class="mb-1">
+              <strong>หมวด:</strong> <%= student.Platoon_ID || '-' %>
+              <strong>หมู่:</strong> <%= student.Squad_ID || '-' %>
+            </p>
+            <p class="mb-2">
+              <strong>สถานะวันนี้:</strong>
+              <span
+                id="status-<%= student.Student_ID %>"
+                class="<%= student.todayStatus === 'ลา' ? 'text-warning' : student.todayStatus === 'ขาด' ? 'text-danger' : 'text-success' %>"
+              >
+                <%= student.todayStatus %>
+              </span>
+            </p>
+            <button
+              class="btn btn-success w-100 btn-leave-check"
+              data-id="<%= student.Student_ID %>"
+              data-status-target="#status-<%= student.Student_ID %>"
+              data-current-status="<%= student.todayStatus %>"
+            >
+              <i class="fas fa-user-clock"></i> เช็คลา
+            </button>
+          </div>
+          <% }) %>
+        </div>
+
+        <!-- 🔵 จุดบอกตำแหน่ง -->
+        <div class="carousel-indicators text-center mt-3">
+          <% students.forEach((_, i) => { %>
+          <span class="dot <%= i === 0 ? 'active' : '' %>"></span>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- ปุ่มกลับ -->
+      <div class="text-center mt-4 mb-3">
+        <a href="/instructor/dashboard" class="btn btn-secondary glow-btn"
+          >← กลับสู่ Dashboard</a
+        >
+      </div>
+    </div>
+
+    <script>
+      // 🎯 ตัวแปรพื้นฐาน
+      const platoonSelect = document.querySelector('select[name="platoon"]');
+      const squadSelect = document.querySelector('select[name="squad"]');
+      const searchInput = document.getElementById("studentSearchInput");
+      const tableRows = document.querySelectorAll(
+        "#studentListTable .student-row"
+      );
+      const cardRows = document.querySelectorAll(".student-card");
+      const carousel = document.querySelector(".student-carousel");
+      const cards = document.querySelectorAll(".student-card");
+      const dots = document.querySelectorAll(".dot");
+
+      // ✅ สร้างข้อความ "ไม่พบนักศึกษาตามเงื่อนไข"
+      const noResultMessage = document.createElement("p");
+      noResultMessage.textContent = "😢 ไม่พบนักศึกษาตามเงื่อนไขที่ค้นหา";
+      noResultMessage.className = "text-center text-muted mt-3";
+      noResultMessage.style.display = "none";
+      document.querySelector(".container").appendChild(noResultMessage);
+
+      // ✅ ฟังก์ชันกรอง Realtime (ใช้ได้ทั้ง table & card)
+      function filterStudents() {
+        const searchText = searchInput.value.toLowerCase();
+        const selectedPlatoon = platoonSelect.value.trim();
+        const selectedSquad = squadSelect.value.trim();
+
+        let hasVisible = false; // ตรวจว่ายังมีข้อมูลที่ตรงอยู่ไหม
+
+        // 🔹 กรองในตาราง (PC)
+        tableRows.forEach((row) => {
+          const fullName = row.getAttribute("data-name").toLowerCase();
+          const studentId = row.getAttribute("data-id").toLowerCase();
+          const school = row.getAttribute("data-school").toLowerCase();
+          const platoon = row
+            .querySelector("td:nth-child(5)")
+            .textContent.trim();
+          const squad = row.querySelector("td:nth-child(6)").textContent.trim();
+
+          const matchesSearch =
+            fullName.includes(searchText) ||
+            studentId.includes(searchText) ||
+            school.includes(searchText);
+          const matchesPlatoon =
+            !selectedPlatoon || platoon === selectedPlatoon;
+          const matchesSquad = !selectedSquad || squad === selectedSquad;
+
+          const visible = matchesSearch && matchesPlatoon && matchesSquad;
+          row.style.display = visible ? "" : "none";
+          if (visible) hasVisible = true;
+        });
+
+        // 🔹 กรองในการ์ด (Mobile)
+        cardRows.forEach((card) => {
+          const fullName = card.getAttribute("data-name").toLowerCase();
+          const studentId = card.getAttribute("data-id").toLowerCase();
+          const school = card.getAttribute("data-school").toLowerCase();
+
+          // ดึงข้อมูลหมวดหมู่จากข้อความใน card
+          const infoText = card.querySelector("p:nth-of-type(2)").textContent;
+          const [platoon, squad] = infoText.match(/\d+/g) || [];
+
+          const matchesSearch =
+            fullName.includes(searchText) ||
+            studentId.includes(searchText) ||
+            school.includes(searchText);
+          const matchesPlatoon =
+            !selectedPlatoon || platoon === selectedPlatoon;
+          const matchesSquad = !selectedSquad || squad === selectedSquad;
+
+          const visible = matchesSearch && matchesPlatoon && matchesSquad;
+          card.style.display = visible ? "" : "none";
+          if (visible) hasVisible = true;
+        });
+
+        // 🔸 แสดง / ซ่อนข้อความไม่พบข้อมูล
+        noResultMessage.style.display = hasVisible ? "none" : "block";
+      }
+
+      // 🟢 Event Listener Realtime
+      [searchInput, platoonSelect, squadSelect].forEach((el) => {
+        el.addEventListener("input", filterStudents);
+        el.addEventListener("change", filterStudents);
+      });
+
+      // 🟡 ปุ่มเช็คลา (ใช้ได้ทั้ง table/card)
+      document.querySelectorAll(".btn-leave-check").forEach((button) => {
+        button.addEventListener("click", async function () {
+          const studentId = this.getAttribute("data-id");
+          const statusTargetId = this.getAttribute("data-status-target");
+          const currentStatus = this.getAttribute("data-current-status");
+          const newStatus = "Leave";
+          const newStatusUI = "ลา";
+
+          if (currentStatus === newStatus) {
+            alert(`นักศึกษา ${studentId} มีสถานะเป็น "ลา" อยู่แล้ว`);
+            return;
+          }
+
+          if (
+            !confirm(
+              `ยืนยันการบันทึกสถานะเป็น "${newStatus}" สำหรับ ${studentId}?`
+            )
+          )
+            return;
+
+          try {
+            const response = await fetch("/instructor/manual/attendance", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ studentId, status: newStatus }),
+            });
+
+            const result = await response.json();
+            if (result.success) {
+              alert(result.message);
+              const statusCell = document.querySelector(statusTargetId);
+              if (statusCell) {
+                statusCell.textContent = newStatusUI;
+                this.textContent = "บันทึกแล้ว";
+                this.classList.remove("btn-warning");
+                this.classList.add("btn-success");
+              }
+            } else {
+              alert(
+                "บันทึกสถานะล้มเหลว: " + (result.message || "เกิดข้อผิดพลาด")
+              );
+            }
+          } catch (err) {
+            alert("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
+            console.error(err);
+          }
+        });
+      });
+
+      // 🔹 ตัวบ่งบอกตำแหน่ง (Indicators สำหรับ Mobile)
+      if (carousel && cards.length && dots.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const index = Array.from(cards).indexOf(entry.target);
+                dots.forEach((dot) => dot.classList.remove("active"));
+                dots[index].classList.add("active");
+              }
+            });
+          },
+          {
+            root: carousel,
+            threshold: 0.5,
+          }
+        );
+
+        cards.forEach((card) => observer.observe(card));
+      }
+    </script>
+  </body>
+</html>

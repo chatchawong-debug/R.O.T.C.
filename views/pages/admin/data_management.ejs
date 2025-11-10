@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %></title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/icon.png" />
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Base & Custom CSS -->
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/admin_data.css" />
+  </head>
+
+  <body>
+    <!-- ✅ Header -->
+    <%- include('../partials/header_admin') %>
+
+    <div class="container fade-in mt-4 mb-5">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-success">จัดการผู้ใช้งานและข้อมูล</h2>
+        <p class="text-muted small">
+          จัดการข้อมูลของครูปกครองและนักศึกษาวิชาทหารในระบบ
+        </p>
+      </div>
+
+      <!-- 🟩 Summary Cards -->
+      <div class="row g-3 mb-4 text-center">
+        <div class="col-6 col-md-3">
+          <div class="summary-card bg-success text-white">
+            <i class="fas fa-user-tie fa-2x mb-2"></i>
+            <h4 class="mb-0"><%= users.length %></h4>
+            <p class="mb-0 small">ครูปกครอง</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-card bg-primary text-white">
+            <i class="fas fa-user-graduate fa-2x mb-2"></i>
+            <h4 class="mb-0"><%= students.length %></h4>
+            <p class="mb-0 small">นักศึกษาวิชาทหาร</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-card bg-warning text-dark">
+            <i class="fas fa-school fa-2x mb-2"></i>
+            <h4 class="mb-0">
+              <%= new Set(students.map(s => s.School)).size %>
+            </h4>
+            <p class="mb-0 small">โรงเรียน</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-card bg-secondary text-white">
+            <i class="fas fa-layer-group fa-2x mb-2"></i>
+            <h4 class="mb-0">
+              <%= new Set(students.map(s => s.Platoon_ID)).size %> หมวด / <%=
+              new Set(students.map(s => s.Squad_ID)).size %> หมู่
+            </h4>
+            <p class="mb-0 small">โครงสร้างการฝึก</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🧑‍🏫 ตารางบัญชีครูปกครอง -->
+      <div class="dashboard-card mb-5">
+        <div
+          class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"
+        >
+          <h4 class="fw-bold text-primary mb-0">
+            <i class="fas fa-user-tie"></i> บัญชีครูปกครอง
+          </h4>
+          <div class="d-flex gap-2">
+            <a href="/admin/add-instructor" class="btn btn-success btn-sm">
+              <i class="fas fa-plus"></i> เพิ่มบัญชี
+            </a>
+            <input
+              type="text"
+              id="instructorSearch"
+              class="form-control form-control-sm"
+              placeholder="🔍 ค้นหาชื่อครูปกครอง..."
+              onkeyup="filterTable('instructorSearch','instructorTableBody')"
+            />
+          </div>
+        </div>
+
+        <% if (users && users.length > 0) { %>
+        <div class="table-responsive table-scroll-limit">
+          <table
+            class="table table-hover table-bordered align-middle text-center"
+          >
+            <thead class="table-success">
+              <tr>
+                <th>ID</th>
+                <th>ชื่อครูปกครอง</th>
+                <th>ชั้นปีที่รับผิดชอบ</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="instructorTableBody">
+              <% users.forEach(user => { %>
+              <tr>
+                <td><%= user.User_ID %></td>
+                <td><%= user.User_Name %></td>
+                <td><%= user.Section_ID || '-' %></td>
+                <td>
+                  <button
+                    class="btn btn-outline-secondary btn-sm instructor-manage-btn"
+                    data-id="<%= user.User_ID %>"
+                    data-name="<%= user.User_Name %>"
+                  >
+                    <i class="fas fa-ellipsis-v"></i>
+                  </button>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-muted text-center">ไม่พบข้อมูลผู้ใช้งาน</p>
+        <% } %>
+      </div>
+
+      <!-- 🎓 ตารางนักศึกษาวิชาทหาร -->
+      <div class="dashboard-card">
+        <div
+          class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"
+        >
+          <h4 class="fw-bold text-primary mb-0">
+            <i class="fas fa-user-graduate"></i> ข้อมูลนักศึกษาวิชาทหาร
+          </h4>
+          <div class="d-flex gap-2">
+            <a href="/admin/add-student" class="btn btn-success btn-sm">
+              <i class="fas fa-user-plus"></i> เพิ่มรายชื่อ
+            </a>
+            <button
+              class="btn btn-outline-secondary btn-sm"
+              onclick="resetFilters()"
+            >
+              <i class="fas fa-undo"></i> รีเซ็ตตัวกรอง
+            </button>
+          </div>
+        </div>
+
+        <!-- ฟิลเตอร์ -->
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-md-3">
+            <select
+              id="filterYear"
+              class="form-select form-select-sm"
+              onchange="filterStudentTable()"
+            >
+              <option value="">ทั้งหมด (ชั้นปี)</option>
+              <% const years = [...new Set(students.map(s => s.Section_Name))];
+              %> <% years.forEach(y => { %>
+              <option value="<%= y %>"><%= y %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <select
+              id="filterPlatoon"
+              class="form-select form-select-sm"
+              onchange="filterStudentTable()"
+            >
+              <option value="">ทั้งหมด (หมวด)</option>
+              <% const platoons = [...new Set(students.map(s =>
+              s.Platoon_ID))].sort(); %> <% platoons.forEach(p => { %>
+              <option value="<%= p %>">หมวด <%= p %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <select
+              id="filterSquad"
+              class="form-select form-select-sm"
+              onchange="filterStudentTable()"
+            >
+              <option value="">ทั้งหมด (หมู่)</option>
+              <% const squads = [...new Set(students.map(s =>
+              s.Squad_ID))].sort(); %> <% squads.forEach(s => { %>
+              <option value="<%= s %>">หมู่ <%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <input
+              type="text"
+              id="studentSearch"
+              class="form-control form-control-sm"
+              placeholder="🔍 ค้นหาชื่อ / รหัส..."
+              onkeyup="filterStudentTable()"
+            />
+          </div>
+        </div>
+
+        <% if (students && students.length > 0) { %>
+        <div class="table-responsive table-scroll-limit">
+          <table
+            class="table table-bordered table-hover align-middle text-center"
+            id="studentTable"
+          >
+            <thead class="table-success">
+              <tr>
+                <th>รูปภาพ</th>
+                <th>รหัส นศท.</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ชั้นปี</th>
+                <th>หมวด</th>
+                <th>หมู่</th>
+                <th>โรงเรียน</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+              <% students.forEach(student => { %>
+              <tr
+                data-year="<%= student.Section_Name %>"
+                data-platoon="<%= student.Platoon_ID %>"
+                data-squad="<%= student.Squad_ID %>"
+              >
+                <td>
+                  <% if (student.Photo) { %>
+                  <img
+                    src="<%= student.Photo %>"
+                    class="student-photo zoomable"
+                    alt="student"
+                  />
+                  <% } else { %>
+                  <span class="text-muted">-</span>
+                  <% } %>
+                </td>
+                <td><%= student.Student_ID %></td>
+                <td><%= student.Student_Name %></td>
+                <td><%= student.Section_Name %></td>
+                <td><%= student.Platoon_ID || '-' %></td>
+                <td><%= student.Squad_ID || '-' %></td>
+                <td><%= student.School %></td>
+                <td>
+                  <button
+                    class="btn btn-outline-secondary btn-sm manage-btn"
+                    data-id="<%= student.Student_ID %>"
+                    data-name="<%= student.Student_Name %>"
+                  >
+                    <i class="fas fa-ellipsis-v"></i>
+                  </button>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <p class="text-muted text-center">ไม่พบข้อมูลนักศึกษา</p>
+        <% } %>
+      </div>
+
+      <!-- ปุ่มกลับ -->
+      <div class="text-center mb-4">
+        <a href="/admin/summary" class="btn btn-secondary glow-btn">
+          ← กลับสู่ Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Modal จัดการครู -->
+    <div
+      class="modal fade"
+      id="instructorModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-success">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title">
+              <i class="fas fa-cog"></i> จัดการข้อมูลครูปกครอง
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body text-center">
+            <p class="fw-semibold">
+              เลือกการดำเนินการกับ<br />
+              <span id="selectedInstructor" class="text-success"></span>
+            </p>
+            <div class="d-grid gap-2">
+              <a id="editInstructorLink" class="btn btn-warning"
+                ><i class="fas fa-edit"></i> แก้ไขข้อมูล</a
+              >
+              <button id="deleteInstructorBtn" class="btn btn-danger">
+                <i class="fas fa-trash-alt"></i> ลบข้อมูล
+              </button>
+              <button class="btn btn-secondary" data-bs-dismiss="modal">
+                ยกเลิก
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal จัดการนักศึกษา -->
+    <div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-success">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title">
+              <i class="fas fa-cog"></i> จัดการข้อมูลนักศึกษาวิชาทหาร
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body text-center">
+            <p class="fw-semibold">
+              เลือกการดำเนินการกับ<br />
+              <span id="selectedStudent" class="text-success"></span>
+            </p>
+            <div class="d-grid gap-2">
+              <a id="editStudentLink" class="btn btn-warning"
+                ><i class="fas fa-edit"></i> แก้ไขข้อมูล</a
+              >
+              <button id="deleteStudentBtn" class="btn btn-danger">
+                <i class="fas fa-trash-alt"></i> ลบข้อมูล
+              </button>
+              <button class="btn btn-secondary" data-bs-dismiss="modal">
+                ยกเลิก
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function filterTable(inputId, tableBodyId) {
+        const input = document.getElementById(inputId);
+        const filter = input.value.toUpperCase();
+        const rows = document
+          .getElementById(tableBodyId)
+          .getElementsByTagName("tr");
+        for (let row of rows) {
+          const txt = row.textContent.toUpperCase();
+          row.style.display = txt.includes(filter) ? "" : "none";
+        }
+      }
+
+      function filterStudentTable() {
+        const search = document
+          .getElementById("studentSearch")
+          .value.toLowerCase();
+        const year = document.getElementById("filterYear").value;
+        const platoon = document.getElementById("filterPlatoon").value;
+        const squad = document.getElementById("filterSquad").value;
+        const rows = document.querySelectorAll("#studentTableBody tr");
+        rows.forEach((r) => {
+          const name = r.children[2].textContent.toLowerCase();
+          const id = r.children[1].textContent.toLowerCase();
+          const matchSearch = name.includes(search) || id.includes(search);
+          const matchYear = !year || r.dataset.year === year;
+          const matchPlatoon = !platoon || r.dataset.platoon === platoon;
+          const matchSquad = !squad || r.dataset.squad === squad;
+          r.style.display =
+            matchSearch && matchYear && matchPlatoon && matchSquad
+              ? ""
+              : "none";
+        });
+      }
+
+      function resetFilters() {
+        ["studentSearch", "filterYear", "filterPlatoon", "filterSquad"].forEach(
+          (id) => (document.getElementById(id).value = "")
+        );
+        filterStudentTable();
+      }
+
+      document.querySelectorAll(".instructor-manage-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const name = btn.dataset.name;
+          document.getElementById("selectedInstructor").textContent = name;
+          document.getElementById(
+            "editInstructorLink"
+          ).href = `/admin/edit/user/${id}`;
+          document.getElementById("deleteInstructorBtn").onclick = () => {
+            if (confirm(`ยืนยันการลบครู ${name}?`))
+              window.location.href = `/admin/delete-user/${id}`;
+          };
+          new bootstrap.Modal(
+            document.getElementById("instructorModal")
+          ).show();
+        });
+      });
+
+      document.querySelectorAll(".manage-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const name = btn.dataset.name;
+          document.getElementById("selectedStudent").textContent = name;
+          document.getElementById(
+            "editStudentLink"
+          ).href = `/admin/edit/student/${id}`;
+          document.getElementById("deleteStudentBtn").onclick = () => {
+            if (confirm(`ยืนยันการลบนักศึกษา ${name}?`))
+              window.location.href = `/admin/delete-student/${id}`;
+          };
+          new bootstrap.Modal(document.getElementById("studentModal")).show();
+        });
+      });
+    </script>
+  </body>
+</html>

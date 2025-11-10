@@ -1,0 +1,51 @@
+.login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.login-box {
+  background: rgba(255, 255, 255, 0.2);
+  max-width: 400px;
+  width: 90%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  animation: fadeIn 0.6s ease;
+  text-align: center;
+  padding: 25px 30px;
+}
+
+.login-logo {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 4px solid #bfa34b;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+/* 👁️ ปุ่มดู/ซ่อนรหัสผ่าน */
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  top: 68%;
+  transform: translateY(-35%);
+  cursor: pointer;
+  color: #6c757d;
+  font-size: 1.2rem;
+}
+
+.toggle-password:hover {
+  color: #0d6efd;
+}
+
+.form-control.pe-5 {
+  padding-right: 2.5rem !important;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-15px); }
+  to { opacity: 1; transform: translateY(0); }
+}

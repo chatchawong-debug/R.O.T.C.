@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เพิ่มบัญชีครูปกครอง</title>
+
+  <link rel="icon" type="image/png" href="/images/icon.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/add_user.css">
+</head>
+
+<body>
+  <%- include('../partials/header_admin') %>
+  
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+  <% if (success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+  
+  <div class="container mt-4">
+    <h2 class="form-title instructor">บัญชีครูปกครอง</h2>
+
+    
+    <div class="form-container mb-5">
+      <form method="POST" action="/admin/add-instructor">
+        <div class="mb-3">
+          <label for="username" class="form-label">ชื่อผู้ใช้ (Username)</label>
+          <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="password" class="form-label">รหัสผ่านเริ่มต้น (เลข 13 หลัก)</label>
+          <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="sectionId" class="form-label">ชั้นปีที่รับผิดชอบ</label>
+          <select id="sectionId" name="sectionId" class="form-select" required>
+            <option value="">-- เลือกชั้นปี --</option>
+            <% if (sections && sections.length > 0) { %>
+              <% sections.forEach(section => { %>
+                <option value="<%= section.Section_ID %>">
+                  <%= section.Section_Name %>
+                </option>
+              <% }); %>
+            <% } %>
+          </select>
+        </div>
+  
+        <input type="hidden" name="role" value="Instructor" />
+  
+        <button type="submit" class="btn btn-primary w-100">เพิ่มบัญชีครูปกครอง</button>
+      </form>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="/admin/data_management" class="btn btn-secondary glow-btn">← กลับหน้าจัดการข้อมูล</a>
+    </div>
+  </div>
+</body>
+</html>

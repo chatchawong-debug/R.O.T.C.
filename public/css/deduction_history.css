@@ -1,0 +1,138 @@
+/* ────────────────────────────────
+   🎯 พื้นหลังและ Container
+──────────────────────────────── */
+.deduction-container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+  padding: 25px;
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+/* ────────────────────────────────
+   ✅ ตารางหลัก (สำหรับ Desktop)
+──────────────────────────────── */
+.table-responsive {
+  max-height: 380px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #999 #f1f1f1;
+}
+
+.table-responsive::-webkit-scrollbar {
+  width: 8px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+  background-color: #bbb;
+  border-radius: 4px;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background-color: #888;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: #b22222 !important;
+  color: #fff;
+}
+
+/* ────────────────────────────────
+   ✨ เอฟเฟกต์ Fade-in
+──────────────────────────────── */
+.fade-in {
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ────────────────────────────────
+   📱 Scroll Snap Card View (มือถือ)
+──────────────────────────────── */
+.card-scroll-container {
+  display: none; /* ซ่อนใน desktop */
+}
+
+.deduction-card {
+  flex: 0 0 90%;
+  scroll-snap-align: center;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  padding: 1rem 1.2rem;
+  min-width: 90%;
+  max-width: 90%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-left: 4px solid #b22222;
+}
+
+.deduction-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+
+.deduction-card p {
+  margin: 0.3rem 0;
+  font-size: 0.95rem;
+  color: #222;
+}
+.deduction-card strong {
+  color: #111;
+}
+.deduction-card .text-danger {
+  color: #b22222 !important;
+}
+
+/* ────────────────────────────────
+   🪄 ปุ่ม
+──────────────────────────────── */
+.glow-btn {
+  transition: all 0.25s ease;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.glow-btn:hover {
+  box-shadow: 0 0 15px rgba(178, 34, 34, 0.35);
+  transform: translateY(-2px);
+}
+
+/* ────────────────────────────────
+   📱 มือถือ: ซ่อนตาราง แสดง Card
+──────────────────────────────── */
+@media (max-width: 768px) {
+  /* ซ่อนตารางทั้งหมด */
+  .table-responsive {
+    display: none;
+  }
+
+  /* แสดง Card แบบเลื่อน */
+  .card-scroll-container {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    padding: 1rem 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .card-scroll-container::-webkit-scrollbar {
+    height: 8px;
+  }
+  .card-scroll-container::-webkit-scrollbar-thumb {
+    background-color: #bbb;
+    border-radius: 4px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .btn {
+    font-size: 0.9rem;
+  }
+}

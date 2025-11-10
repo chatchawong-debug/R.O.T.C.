@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เพิ่มรายชื่อนักศึกษาวิชาทหาร</title>
+
+  <link rel="icon" type="image/png" href="/images/icon.png" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/add_user.css">
+</head>
+
+<body>
+  <%- include('../partials/header_admin') %>
+
+  <div class="container mt-5">
+    <h2 class="form-title student">เพิ่มรายชื่อ นศท.</h2>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+    <div class="form-container">
+
+      <form action="/admin/add-student" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label for="studentId" class="form-label">รหัส นศท.</label>
+          <input type="text" class="form-control" id="studentId" name="studentId" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="fullName" class="form-label">ชื่อ-สกุล</label>
+          <input type="text" class="form-control" id="fullName" name="fullName" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="sectionId" class="form-label">ชั้นปีที่</label>
+          <input type="text" class="form-control" id="sectionId" name="sectionId" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="pin" class="form-label">รหัสผ่านเริ่มต้น (4 ตัวท้าย)</label>
+          <input type="text" class="form-control" id="pin" name="pin" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="school" class="form-label">ชื่อโรงเรียน</label>
+          <input type="text" class="form-control" id="school" name="school" required>
+        </div>
+  
+        <div class="mb-3">
+          <label for="studentPhoto" class="form-label">รูป นศท.</label>
+          <input type="file" class="form-control" id="studentPhoto" name="Photo" accept=".jpg,.jpeg,.png" required>
+          <div class="preview-container mt-2">
+            <img id="previewImage" class="preview-img" style="display:none;" />
+          </div>
+        </div>
+  
+        <div class="mb-3">
+          <label for="company" class="form-label">กองร้อย</label>
+          <select id="company" name="company" class="form-select" required>
+            <option value="">-- เลือกกองร้อย --</option>
+            <% for (let i = 1; i <= 5; i++) { %>
+              <option value="<%= i %>">กองร้อยที่ <%= i %></option>
+            <% } %>
+          </select>
+        </div>
+  
+        <div class="mb-3">
+          <label for="platoon" class="form-label">หมวด</label>
+          <select id="platoon" name="platoon" class="form-select" required>
+            <option value="">-- เลือกหมวด --</option>
+            <% for (let i = 1; i <= 4; i++) { %>
+              <option value="<%= i %>">หมวดที่ <%= i %></option>
+            <% } %>
+          </select>
+        </div>
+  
+        <div class="mb-3">
+          <label for="squad" class="form-label">หมู่</label>
+          <select id="squad" name="squad" class="form-select" required>
+            <option value="">-- เลือกหมู่ --</option>
+            <% for (let i = 1; i <= 6; i++) { %>
+              <option value="<%= i %>">หมู่ที่ <%= i %></option>
+            <% } %>
+          </select>
+        </div>
+  
+        <button type="submit" class="btn btn-primary w-100">บันทึกข้อมูล นศท.</button>
+      </form>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="/admin/data_management" class="btn btn-secondary glow-btn">← กลับหน้าจัดการข้อมูล</a>
+    </div>
+  </div>
+
+  <script>
+    const photoInput = document.getElementById("studentPhoto");
+    const previewImage = document.getElementById("previewImage");
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = evt => {
+          previewImage.src = evt.target.result;
+          previewImage.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
+</body>
+</html>

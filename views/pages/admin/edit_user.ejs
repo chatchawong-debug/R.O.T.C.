@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แก้ไขข้อมูลครูปกครอง</title>
+
+  <link rel="icon" type="image/png" href="/images/icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/edit_user.css">
+</head>
+
+<body>
+  <!-- ✅ ส่วน header_admin ใช้ req.session.user -->
+  <%- include('../partials/header_admin') %>
+
+  <div class="container mt-5">
+    <h2 class="form-title instructor">แก้ไขข้อมูลครูปกครอง</h2>
+
+    <div class="text-center mb-3">
+      <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+        <i class="fas fa-user-edit"></i> <%= editTarget.User_Name %>
+      </span>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <div class="form-container mt-5">
+      <form method="POST" action="/admin/edit/user/<%= editTarget.User_ID %>">
+        <input type="hidden" name="User_ID" value="<%= editTarget.User_ID %>">
+  
+        <div class="mb-3">
+          <label class="form-label">ชื่อผู้ใช้</label>
+          <input type="text" name="User_Name" value="<%= editTarget.User_Name %>" class="form-control" required>
+        </div>
+  
+        <div class="mb-3">
+          <label class="form-label">รหัสผ่านใหม่</label>
+          <input type="text" name="Password" placeholder="ไม่กรอก = ใช้ของเดิม" class="form-control">
+        </div>
+  
+        <div class="mb-3">
+          <label class="form-label">ชั้นปีที่รับผิดชอบ</label>
+          <select name="Section_ID" class="form-select" required>
+            <option value="">-- เลือกชั้นปี --</option>
+            <% sections.forEach(section => { %>
+              <option value="<%= section.Section_ID %>" 
+                <%= editTarget.Section_ID == section.Section_ID ? "selected" : "" %>>
+                <%= section.Section_Name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+  
+        <button type="submit" class="btn btn-success w-100 mt-3">บันทึกการแก้ไข</button>
+      </form>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="/admin/data_management" class="btn btn-secondary glow-btn">← กลับหน้าจัดการข้อมูล</a>
+    </div>
+  </div>
+</body>
+</html>

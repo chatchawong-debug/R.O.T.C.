@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ประวัติการหักคะแนน นศท. ปี <%= user.sectionId %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/images/icon.png" />
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/deduction_history.css" />
+  </head>
+
+  <body>
+    <%- include('../partials/header_instructor') %>
+
+    <div class="container fade-in">
+      <div class="text-center mb-4">
+        <h1 class="fw-bold">
+          📜 ประวัติการหักคะแนน นศท. ปี <%= user.sectionId %>
+        </h1>
+      </div>
+
+      <!-- ฟิลเตอร์ -->
+      <div class="row mb-3">
+        <div class="col-md-6 mb-2">
+          <label class="form-label fw-bold">เลือกหมวด</label>
+          <select id="filterPlatoon" class="form-select">
+            <option value="">ทั้งหมด</option>
+            <% const uniquePlatoons = [...new Set(history.map(h =>
+            h.Platoon_ID))].sort(); %> <% uniquePlatoons.forEach(p => { %>
+            <option value="<%= p %>">หมวด <%= p %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-6 mb-2">
+          <label class="form-label fw-bold">เลือกหมู่</label>
+          <select id="filterSquad" class="form-select">
+            <option value="">ทั้งหมด</option>
+            <% const uniqueSquads = [...new Set(history.map(h =>
+            h.Squad_ID))].sort(); %> <% uniqueSquads.forEach(s => { %>
+            <option value="<%= s %>">หมู่ <%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <!-- ปุ่ม Export -->
+      <div class="d-flex justify-content-end mb-3">
+        <button id="exportPdfBtn" class="btn btn-danger glow-btn">
+          <i class="fas fa-file-pdf"></i>ส่งออก PDF
+        </button>
+      </div>
+
+      <!-- ตาราง (แสดงเฉพาะ Desktop) -->
+      <div class="table-responsive fade-in">
+        <table
+          id="deductionTable"
+          class="table table-hover table-bordered align-middle"
+        >
+          <thead class="text-center">
+            <tr>
+              <th>วันที่/เวลา</th>
+              <th>รหัส นศท.</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>หมวด</th>
+              <th>หมู่</th>
+              <th>รายการวินัย</th>
+              <th>คะแนนที่หัก</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% history.forEach(item => { %>
+            <tr
+              data-platoon="<%= item.Platoon_ID %>"
+              data-squad="<%= item.Squad_ID %>"
+              class="text-center"
+            >
+              <td>
+                <%= new Date(item.Deduction_Time).toLocaleString('th-TH') %>
+              </td>
+              <td><%= item.Student_ID %></td>
+              <td class="text-start"><%= item.fullName %></td>
+              <td><%= item.Platoon_ID %></td>
+              <td><%= item.Squad_ID %></td>
+              <td><%= item.Discipline_Name %></td>
+              <td class="text-danger fw-bold">-<%= item.Deduction_Value %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ✅ การ์ด (แสดงเฉพาะมือถือ) -->
+      <div class="card-scroll-wrapper fade-in">
+        <div class="card-scroll-container" id="cardContainer">
+          <% history.forEach(item => { %>
+          <div class="deduction-card">
+            <p>
+              <strong>วันที่:</strong> <%= new
+              Date(item.Deduction_Time).toLocaleDateString('th-TH') %>
+            </p>
+            <p>
+              <strong>เวลา:</strong> <%= new
+              Date(item.Deduction_Time).toLocaleTimeString('th-TH') %>
+            </p>
+            <p><strong>รหัส นศท.:</strong> <%= item.Student_ID %></p>
+            <p><strong>ชื่อ-นามสกุล:</strong> <%= item.fullName %></p>
+            <p>
+              <strong>หมวด/หมู่:</strong> <%= item.Platoon_ID %> / <%=
+              item.Squad_ID %>
+            </p>
+            <p><strong>รายการวินัย:</strong> <%= item.Discipline_Name %></p>
+            <p class="text-danger">
+              <strong>คะแนนที่หัก:</strong> -<%= item.Deduction_Value %>
+            </p>
+            <p><strong>ผู้บันทึก:</strong> <%= item.Recorder_Name %></p>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="/instructor/dashboard" class="btn btn-secondary glow-btn"
+          >← กลับสู่ Dashboard</a
+        >
+      </div>
+    </div>
+
+    <script>
+      // ฟิลเตอร์
+      const platoonFilter = document.getElementById("filterPlatoon");
+      const squadFilter = document.getElementById("filterSquad");
+      const rows = document.querySelectorAll("#deductionTable tbody tr");
+
+      function filterTable() {
+        const p = platoonFilter.value.trim();
+        const s = squadFilter.value.trim();
+        rows.forEach((row) => {
+          const rp = row.dataset.platoon;
+          const rs = row.dataset.squad;
+          row.style.display =
+            (!p || rp === p) && (!s || rs === s) ? "" : "none";
+        });
+      }
+
+      platoonFilter.addEventListener("change", filterTable);
+      squadFilter.addEventListener("change", filterTable);
+
+      document.getElementById("exportPdfBtn").addEventListener("click", () => {
+        const p = platoonFilter.value || "all";
+        const s = squadFilter.value || "all";
+        window.location.href = `/instructor/export/deduction/pdf?platoon=${p}&squad=${s}`;
+      });
+    </script>
+  </body>
+</html>

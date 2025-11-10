@@ -1,0 +1,110 @@
+/* 💻 PC Table */
+.table-container {
+  max-height: 600px;
+  overflow-y: auto;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.student-photo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid #198754;
+  object-fit: cover;
+}
+
+/* 📱 Mobile Carousel */
+.student-carousel-container {
+  display: none;
+}
+
+.student-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  scrollbar-width: none;
+}
+.student-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.student-card {
+  flex: 0 0 90%;
+  scroll-snap-align: center;
+  background: rgba(255,255,255,0.95);
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  padding: 20px;
+  min-width: 85%;
+  margin: 0 auto;
+  transition: transform 0.3s ease;
+}
+.student-card:hover {
+  transform: scale(1.02);
+}
+
+/* 🎨 สีสถานะ */
+.status-present {
+  background: #e9f7ef;
+  border-left: 6px solid #198754;
+}
+.status-leave {
+  background: #fff3cd;
+  border-left: 6px solid #ffc107;
+}
+.status-absent {
+  background: #f8d7da;
+  border-left: 6px solid #dc3545;
+}
+
+/* ภาพโปรไฟล์ */
+.student-card-photo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid #198754;
+  object-fit: cover;
+}
+
+/* ─────────────────────────────────────────────
+   🔵 Carousel Indicators
+─────────────────────────────────────────────── */
+.carousel-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #bbb;
+  display: inline-block;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.dot.active {
+  background: #198754;
+  transform: scale(1.6);
+  animation: pulseDot 0.5s ease;
+}
+
+@keyframes pulseDot {
+  0% { transform: scale(1.2); opacity: 0.8; }
+  50% { transform: scale(1.6); opacity: 1; }
+  100% { transform: scale(1.2); opacity: 0.9; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .table-container {
+    display: none;
+  }
+  .student-carousel-container {
+    display: block;
+  }
+}

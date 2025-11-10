@@ -1,0 +1,16 @@
+# Node.js dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# Temporary uploads or exports
+/uploads
+/public/temp
+
+# Ignore system files
+.DS_Store
+Thumbs.db

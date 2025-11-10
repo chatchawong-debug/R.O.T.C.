@@ -1,0 +1,71 @@
+/* ✅ กล่องฟอร์ม */
+.form-container {
+  background: rgb(255, 255, 255);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  padding: 25px 30px;
+  color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ✅ หัวเรื่อง */
+.form-title {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #000000;
+}
+.form-title.instructor {
+  border-bottom: 2px solid #22c55e;
+  padding-bottom: 8px;
+}
+.form-title.student {
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 8px;
+}
+
+/* ✅ input & select */
+.form-control, .form-select {
+  border-radius: 8px;
+  background: rgba(100, 100, 100, 0.556);
+  border: 1px solid black;
+  transition: all 0.2s ease;
+}
+.form-control:focus, .form-select:focus {
+  box-shadow: 0 0 6px rgba(0, 128, 0, 0.4);
+}
+
+/* ✅ ปุ่ม */
+.btn-primary {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #005c35, #037c45);
+  padding: 10px;
+  font-weight: 600;
+  color: white;
+  transition: all 0.3s ease;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #017f47, #04a654);
+  transform: scale(1.03);
+}
+
+/* ✅ ลิงก์กลับ */
+.back-link {
+  color: #b3c7ff;
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* ✅ Responsive */
+@media (max-width: 768px) {
+  .form-container {
+    padding: 20px;
+  }
+  .form-title {
+    font-size: 1.4rem;
+  }
+}

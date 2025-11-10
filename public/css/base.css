@@ -1,0 +1,271 @@
+/* ─────────────────────────────────────────────
+   🌄 พื้นหลังหลักของระบบ
+─────────────────────────────────────────────── */
+body {
+  font-family: "Prompt", sans-serif;
+  background: url("/images/bg.png") no-repeat center center fixed;
+  background-size: cover;
+  color: #222;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* เพิ่มเลเยอร์เบลอและโทนอุ่น */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  z-index: -1;
+}
+
+/* ─────────────────────────────────────────────
+   🧭 โครงสร้าง Container พื้นฐาน
+─────────────────────────────────────────────── */
+.container {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  padding: 25px;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  max-width: 90%;
+}
+
+h1, h2, h3, h4, h5 {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* ─────────────────────────────────────────────
+   ✨ ปุ่มทั่วไป
+─────────────────────────────────────────────── */
+.glow-btn {
+  transition: all 0.25s ease;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.glow-btn:hover {
+  box-shadow: 0 0 15px rgba(0, 128, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background-color: #005c35 !important;
+  border-color: #005c35 !important;
+  color: #fff !important;
+}
+
+.btn-secondary:hover {
+  background-color: #017f47 !important;
+  border-color: #017f47 !important;
+}
+
+/* ─────────────────────────────────────────────
+   🪪 Card พื้นฐาน
+─────────────────────────────────────────────── */
+.dashboard-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-card h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #004e2d;
+}
+
+/* ─────────────────────────────────────────────
+   🌟 เอฟเฟกต์ Animation เบา ๆ
+─────────────────────────────────────────────── */
+.fade-in {
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────────
+   🧾 กล่องเช็คชื่อ / ยืนยัน
+─────────────────────────────────────────────── */
+.card-confirmation {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  transition: all 0.3s ease;
+  padding: 15px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* ─────────────────────────────────────────────
+   🧍‍♂️ โลโก้ / รูปโปรไฟล์
+─────────────────────────────────────────────── */
+.rotc-logo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid white;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  object-fit: cover;
+}
+
+/* ─────────────────────────────────────────────
+   🪖 Header ทั้งสามบทบาท (Instructor / Admin / Student)
+─────────────────────────────────────────────── */
+
+/* Instructor Header (เดิม) */
+.instructor-header {
+  background: linear-gradient(90deg, #005c35, #045c27);
+  border-bottom: 3px solid #013d22;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Admin Header — โทนเขียวอมทอง */
+.admin-header {
+  background: linear-gradient(90deg, #3a3a1a, #5b6427);
+  border-bottom: 3px solid #2d2b18;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Student Header — โทนเขียวอ่อนโอลีฟ */
+.student-header {
+  background: linear-gradient(90deg, #4b6b3d, #6d8f4a);
+  border-bottom: 3px solid #314b2a;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Shared Header Style */
+.instructor-header .header-logo,
+.admin-header .header-logo,
+.student-header .header-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background-color: white;
+  object-fit: cover;
+}
+
+.instructor-header h5,
+.admin-header h5,
+.student-header h5 {
+  font-size: 1.2rem;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+
+.instructor-header small,
+.admin-header small,
+.student-header small {
+  font-size: 0.9rem;
+  color: #e9ecef;
+  opacity: 0.95;
+}
+
+/* Shared Header Buttons */
+.instructor-header .btn-danger,
+.admin-header .btn-danger,
+.student-header .btn-danger {
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.instructor-header .btn-danger:hover,
+.admin-header .btn-danger:hover,
+.student-header .btn-danger:hover {
+  transform: scale(1.05);
+  background-color: #c82333;
+}
+
+.admin-header .btn-light,
+.student-header .btn-light {
+  background-color: #f8f9fa;
+  color: #212529;
+  font-weight: 500;
+  transition: 0.3s ease;
+}
+
+.admin-header .btn-light:hover,
+.student-header .btn-light:hover {
+  background-color: #e2e6ea;
+  color: #014e27;
+}
+
+/* ────────────────────────────────
+   🔑 ปุ่มใน Header (Instructor)
+──────────────────────────────── */
+.instructor-header .btn {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.instructor-header .btn-light:hover {
+  background-color: #e9f7ef;
+  box-shadow: 0 0 8px rgba(0, 255, 127, 0.3);
+  transform: translateY(-1px);
+}
+
+.instructor-header .btn-danger:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+/* ✅ Responsive */
+@media (max-width: 768px) {
+
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+    border-radius: 15px;
+  }
+  
+  .rotc-logo {
+    width: 90px;
+    height: 90px;
+  }
+  
+  .instructor-header .container-fluid,
+  .admin-header .container-fluid,
+  .student-header .container-fluid {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .instructor-header .btn-danger,
+  .admin-header .btn-danger,
+  .student-header .btn-danger {
+    margin-top: 8px;
+  }
+  
+  .instructor-header .d-flex.align-items-center.gap-2,
+  .admin-header .d-flex.align-items-center.gap-2,
+  .student-header .d-flex.align-items-center.gap-2 {
+    margin-top: 10px;
+  }
+}
